@@ -33,7 +33,7 @@ AI 客服助手小队会扮演多个「角色」，协同给出结论：
 你可以通过：
 
 - `python main.py` 在命令行中体验  
-- `streamlit run web_app.py` 在浏览器中使用可视化界面  
+- `streamlit run web_ui.py` 在浏览器中使用可视化界面  
 
 ---
 
@@ -53,7 +53,7 @@ AI 客服助手小队会扮演多个「角色」，协同给出结论：
 multi_agent_project/
 ├─ venv/                    # 虚拟环境（本地使用，不上传）
 ├─ main.py                  # 终端版多角色问答（纯阿里云）
-├─ web_app.py               # Streamlit Web 前端
+├─ web_ui.py               # Streamlit Web 前端
 ├─ .env                     # 本地环境变量（存放阿里云 API KEY，不上传）
 ├─ requirements.txt         # 依赖列表
 └─ .gitignore               # Git 忽略配置（忽略 venv / .env 等）
