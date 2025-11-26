@@ -16,29 +16,30 @@ from dotenv import load_dotenv
 
 # ================= 1. 初始化阿里云 DashScope =================
 
-@st.cache_resource
-def init_dashscope() -> Tuple[str, str]:
+def init_dashscope():
     """
     初始化 DashScope：
     - 本地：从 .env 读取
-    - 线上（Streamlit Cloud）：从 st.secrets 读取（本地没有 secrets 不会报错）
+    - 线上（Streamlit Cloud）：从 st.secrets 读取
+    不再用 @st.cache_resource，避免第一次读取为空后一直被缓存。
     """
+    # 1. 本地环境：从 .env 读
     load_dotenv()
     api_key = os.getenv("DASHSCOPE_API_KEY")
     model = os.getenv("QWEN_MODEL", "qwen-turbo")
 
-    # 线上 secrets 优先，本地没有 secrets 会抛异常，这里忽略
+    # 2. 线上环境：从 st.secrets 读（本地没有 secrets 会报错，这里捕获）
     try:
-        if "DASHSCOPE_API_KEY" in st.secrets:
-            api_key = st.secrets["DASHSCOPE_API_KEY"]
-        if "QWEN_MODEL" in st.secrets:
-            model = st.secrets["QWEN_MODEL"]
+        secrets = st.secrets  # 在有 secrets 的环境里，这里是一个类似字典的对象
+        if "DASHSCOPE_API_KEY" in secrets:
+            api_key = secrets["DASHSCOPE_API_KEY"]
+        if "QWEN_MODEL" in secrets:
+            model = secrets["QWEN_MODEL"]
     except Exception:
+        # 本地没有 secrets.toml，会抛 StreamlitSecretNotFoundError，这里忽略
         pass
 
     return api_key, model
-
-
 API_KEY, MODEL = init_dashscope()
 
 
