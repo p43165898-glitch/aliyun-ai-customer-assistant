@@ -1,3 +1,9 @@
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
 requests
-streamlit
 python-dotenv
+dashscope
+# 如果你还想保留本地 Streamlit，可以继续保留
+# streamlit

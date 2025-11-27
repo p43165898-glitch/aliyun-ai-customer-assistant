@@ -1,0 +1,202 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>AI 客服助手小队</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: #f5f7fb;
+            margin: 0;
+            padding: 0;
+        }
+        .page {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 260px;
+            background-color: #f8fafc;
+            border-right: 1px solid #e2e8f0;
+            padding: 20px;
+        }
+        .main {
+            flex: 1;
+            padding: 24px 36px;
+        }
+        .title-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .title-emoji {
+            font-size: 32px;
+            margin-right: 8px;
+        }
+        .title-text {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 20px 24px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+        }
+        textarea {
+            width: 100%;
+            min-height: 80px;
+            border-radius: 8px;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            background-color: #f8fafc;
+            resize: vertical;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #f97373;
+            color: white;
+            border-radius: 8px;
+            padding: 8px 18px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .btn:hover {
+            background-color: #f43f5e;
+        }
+        .answer-box {
+            background-color: #e8f5e9;
+            border-left: 4px solid #22c55e;
+            padding: 16px 18px;
+            border-radius: 8px;
+            margin-top: 16px;
+            white-space: pre-wrap;
+        }
+        .task-box {
+            background-color: #e0f2fe;
+            border-left: 4px solid #3b82f6;
+            padding: 14px 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+            white-space: pre-wrap;
+        }
+        .sidebar-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .badge-ok {
+            display: inline-block;
+            background-color: #22c55e;
+            color: white;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+        .badge-error {
+            display: inline-block;
+            background-color: #f97373;
+            color: white;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+        .scene-select {
+            width: 100%;
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            margin-top: 6px;
+            font-size: 14px;
+        }
+        .tip {
+            background-color: #e0f2fe;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 13px;
+            color: #475569;
+            margin-top: 16px;
+        }
+        .duration {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="sidebar">
+        <div class="sidebar-title">✅ 系统状态</div>
+        {% if api_ok %}
+        <div><span class="badge-ok">阿里云已连接</span></div>
+        <div style="font-size: 13px; margin-top: 6px;">使用模型：<code>{{ model }}</code></div>
+        {% else %}
+        <div><span class="badge-error">未检测到 DASHSCOPE_API_KEY</span></div>
+        <div style="font-size: 13px; margin-top: 6px;">请在环境变量中配置。</div>
+        {% endif %}
+
+        <hr style="margin: 16px 0; border: none; border-top: 1px solid #e2e8f0;" />
+
+        <div class="sidebar-title">🏭 业务场景</div>
+        <form method="post" action="/analyze">
+            <select name="scene" class="scene-select">
+                <option value="通用" {% if scene == "通用" %}selected{% endif %}>通用</option>
+                <option value="奶茶店经营" {% if scene == "奶茶店经营" %}selected{% endif %}>奶茶店经营</option>
+                <option value="电商客服" {% if scene == "电商客服" %}selected{% endif %}>电商客服</option>
+                <option value="企业内部培训" {% if scene == "企业内部培训" %}selected{% endif %}>企业内部培训</option>
+                <option value="SaaS 产品运营" {% if scene == "SaaS 产品运营" %}selected{% endif %}>SaaS 产品运营</option>
+            </select>
+
+            <div class="tip">
+                建议准备 2~3 个典型业务场景问题，面试时让面试官任选一个现场体验。
+            </div>
+        </form>
+    </div>
+
+    <div class="main">
+        <div class="title-row">
+            <div class="title-emoji">🤖</div>
+            <div class="title-text">AI 客服助手小队</div>
+        </div>
+        <div style="color:#64748b; margin-bottom:20px;">
+            输入你的业务问题，小队会协同给出 <b>任务拆解</b> 和 <b>可执行建议</b>。
+        </div>
+
+        <div class="card">
+            <form method="post" action="/analyze">
+                <input type="hidden" name="scene" value="{{ scene }}" />
+                <label style="font-weight:600; font-size:14px;">📝 请输入问题</label>
+                <textarea name="question" placeholder="例如：我开了一家奶茶店，最近利润下降，希望分析原因并给出改进建议。">{{ question }}</textarea>
+
+                <button type="submit" class="btn">立即提问</button>
+            </form>
+
+            {% if advice %}
+            <div style="margin-top:20px;">
+                <div style="font-weight:600; font-size:16px; margin-bottom:6px;">📣 回答：</div>
+                <div class="answer-box">{{ advice | safe }}</div>
+                {% if duration %}
+                <div class="duration">本轮分析耗时约 {{ duration }} 秒</div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if broken_tasks %}
+            <div style="margin-top:16px;">
+                <details>
+                    <summary style="cursor:pointer; font-size:14px; font-weight:600;">🔍 查看任务拆解过程</summary>
+                    <div class="task-box">{{ broken_tasks | safe }}</div>
+                </details>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</body>
+</html>
